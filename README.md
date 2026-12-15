@@ -2,7 +2,7 @@
 
 A small plugin for OBS Studio that shows on-screen notifications when you start/stop recording or save a replay, plus a persistent banner whenever recording is paused.
 
-I made this because I kept forgetting when I paused a recording and ended up losing clips, I looked for plugins that solved my issue but couldn't find any. Decided to build myself
+I made this because I kept forgetting when I paused a recording and ended up losing clips. I looked for plugins that solved my issue but couldn't find any. Decided to build it myself.
 
 ![Notification animation preview](docs/demo-semibold.gif)
 
