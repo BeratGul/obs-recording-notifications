@@ -15,9 +15,19 @@ I made this because I kept forgetting when I paused a recording and ended up los
 - Keeps a "Recording Paused" banner on screen until you unpause or stop recording (fades to semi-transparent after 1.5 seconds so it doesn't block what's behind it).
 - Hidden from OBS capture, so the popups show up on your monitor but don't get recorded into your videos.
 - Click-through and doesn't steal focus from games.
-- Configurable under **Tools -> Recording Notifications...** (monitor, screen corner, paused opacity, and per-category toggles).
 
 ![Notification states](docs/states-semibold.png)
+
+## Settings
+
+Open **Tools -> Recording Notifications...** in OBS to customize how notifications behave:
+
+![Settings dialog](docs/settings.png)
+
+- **Display:** Pick which monitor to show popups on, choose any of the 4 screen corners, and adjust how long notifications stay on screen.
+- **Paused Banner:** Choose whether "Recording Paused" stays on screen until you resume, and adjust its standby opacity (defaults to 50%).
+- **Notifications:** Individually toggle any of the 8 notification events on or off.
+- Use **Test** to preview your monitor and corner without starting a recording.
 
 ## Installation
 
