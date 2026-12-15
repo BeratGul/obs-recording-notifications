@@ -7,7 +7,24 @@
 #include <QPointer>
 #include <QWidget>
 
-OBS_DECLARE_MODULE()
+static obs_module_t *obs_module_pointer;
+
+MODULE_EXPORT void obs_module_set_pointer(obs_module_t *module)
+{
+	obs_module_pointer = module;
+}
+
+obs_module_t *obs_current_module(void)
+{
+	return obs_module_pointer;
+}
+
+MODULE_EXPORT uint32_t obs_module_ver(void)
+{
+	// Only uses OBS 30+ frontend APIs so one binary loads on OBS 30, 31, 32, and 33+.
+	return MAKE_SEMANTIC_VERSION(30, 0, 0);
+}
+
 OBS_MODULE_USE_DEFAULT_LOCALE("obs-recording-notifications", "en-US")
 
 static QPointer<RecNotifyController> g_controller;
