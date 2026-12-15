@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/recnotify">
+    <file alias="Inter-SemiBold.ttf">assets/Inter-SemiBold.ttf</file>
+  </qresource>
+</RCC>

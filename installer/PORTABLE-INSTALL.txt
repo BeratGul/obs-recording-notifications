@@ -1,0 +1,15 @@
+OBS Recording Notifications - Portable / Manual Install
+
+1. Close OBS Studio.
+2. Copy the "obs-recording-notifications" folder into:
+   C:\ProgramData\obs-studio\plugins\
+   (Create the "plugins" folder if it does not exist yet.)
+3. Reopen OBS Studio.
+
+Settings:
+Open Tools -> Recording Notifications... inside OBS to pick your monitor,
+screen corner, pause opacity, and which notifications to show.
+
+Uninstall:
+Close OBS and delete the "obs-recording-notifications" folder from
+C:\ProgramData\obs-studio\plugins\.
