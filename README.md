@@ -2,7 +2,7 @@
 
 A small plugin for OBS Studio that shows on-screen notifications when you start/stop recording or save a replay, plus a persistent banner whenever recording is paused.
 
-I made this because I kept forgetting when I paused a recording and losing clips, and I wanted clean slide-in notifications without needing Python or external scripts.
+I made this because I kept forgetting when I paused a recording and ended up losing clips, I looked for plugins that solved my issue but couldn't find any. Decided to build myself
 
 ![Notification animation preview](docs/demo-semibold.gif)
 
@@ -19,9 +19,9 @@ I made this because I kept forgetting when I paused a recording and losing clips
 
 ![Notification states](docs/states-semibold.png)
 
-## Install
+## Installation
 
-Requires Windows 10 (2004+) or Windows 11, and 64-bit OBS Studio 30+.
+Requires Windows 10 (2004+) or Windows 11, and OBS Studio 30+.
 
 ### Installer
 1. Download the `.exe` installer from the [Releases](../../releases/latest) page.
@@ -37,7 +37,7 @@ You can uninstall it later from Windows Settings -> Apps.
 ## Notes
 
 - Works on the desktop, windowed games, and borderless fullscreen games. Older exclusive-fullscreen games won't show desktop overlays on top of them.
-- Installs to `ProgramData\obs-studio\plugins`, so updating OBS won't wipe it out.
+- Installs to `ProgramData\obs-studio\plugins`, future OBS updates won't wipe it out.
 
 ## License
 
