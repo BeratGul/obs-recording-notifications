@@ -4,7 +4,7 @@ A small plugin for OBS Studio that shows on-screen notifications when you start/
 
 I made this because I kept forgetting when I paused a recording and ended up losing clips. I looked for plugins that solved my issue but couldn't find any. Decided to build it myself.
 
-![Notification animation preview](docs/demo-semibold.gif)
+![Notification animation preview](docs/preview.gif)
 
 ## What it does
 
@@ -16,7 +16,7 @@ I made this because I kept forgetting when I paused a recording and ended up los
 - Hidden from OBS capture, so the popups show up on your monitor but don't get recorded into your videos.
 - Click-through and doesn't steal focus from games.
 
-![Notification states](docs/states-semibold.png)
+![Notification states](docs/states.png)
 
 ## Settings
 
