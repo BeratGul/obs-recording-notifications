@@ -31,7 +31,7 @@ Open **Tools -> Recording Notifications...** in OBS to customize how notificatio
 
 ## Installation
 
-Requires Windows 10 (2004+) or Windows 11, and OBS Studio 30+.
+Requires Windows 10 (2004+) or Windows 11, and 64-bit OBS Studio 30.2+.
 
 ### Installer
 1. Download the `.exe` installer from the [Releases](../../releases/latest) page.
