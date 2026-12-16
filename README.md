@@ -8,11 +8,11 @@ I made this because I kept forgetting when I paused a recording and ended up los
 
 ## What it does
 
-- Shows a slide-in popup on the right side of your screen for:
+- Shows a slide-in popup on your screen for:
   - Recording started / paused / finished
   - Replay buffer started / stopped / saved
   - Stream started / ended
-- Keeps a "Recording Paused" banner on screen until you unpause or stop recording (fades to semi-transparent after 1.5 seconds so it doesn't block what's behind it).
+- Keeps a "Recording Paused" banner on screen until you unpause or stop recording (fades to semi-transparent after 1.5 seconds, and can optionally minimize to just the pause icon so it doesn't block what's behind it).
 - Hidden from OBS capture, so the popups show up on your monitor but don't get recorded into your videos.
 - Click-through and doesn't steal focus from games.
 
@@ -22,7 +22,7 @@ I made this because I kept forgetting when I paused a recording and ended up los
 
 Open **Tools -> Recording Notifications...** in OBS to customize how notifications behave:
 
-![Settings dialog](docs/settings.png)
+![Settings dialog](docs/settings-menu.png)
 
 - **Display:** Pick which monitor to show popups on, choose any of the 4 screen corners, and adjust how long notifications stay on screen.
 - **Paused Banner:** Choose whether "Recording Paused" stays on screen until you resume, optionally minimize it to just the pause icon on standby, and adjust its standby opacity (defaults to 50%).
