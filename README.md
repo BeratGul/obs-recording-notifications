@@ -25,8 +25,9 @@ Open **Tools -> Recording Notifications...** in OBS to customize how notificatio
 ![Settings dialog](docs/settings.png)
 
 - **Display:** Pick which monitor to show popups on, choose any of the 4 screen corners, and adjust how long notifications stay on screen.
-- **Paused Banner:** Choose whether "Recording Paused" stays on screen until you resume, and adjust its standby opacity (defaults to 50%).
+- **Paused Banner:** Choose whether "Recording Paused" stays on screen until you resume, optionally minimize it to just the pause icon on standby, and adjust its standby opacity (defaults to 50%).
 - **Notifications:** Individually toggle any of the 8 notification events on or off.
+- **Replay Buffer:** Optional **Instant Replay Fix** that restarts the replay buffer right after saving to clear old buffered footage and prevent overlapping clips.
 - Use **Test** to preview your monitor and corner without starting a recording.
 
 ## Installation

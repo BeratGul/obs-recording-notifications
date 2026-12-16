@@ -86,12 +86,29 @@ public:
 			dimAnim.setStartValue(bannerOpacity);
 			dimAnim.setEndValue(pauseTargetOpacity);
 			dimAnim.start();
+
+			if (minimizeOnStandby) {
+				minimizeAnim.stop();
+				minimizeAnim.setStartValue(minimizeProgress);
+				minimizeAnim.setEndValue(1.0);
+				minimizeAnim.start();
+			}
 		});
 
 		dimAnim.setDuration(1100);
 		dimAnim.setEasingCurve(QEasingCurve::InOutSine);
 		connect(&dimAnim, &QVariantAnimation::valueChanged, this, [this](const QVariant &v) {
 			bannerOpacity = v.toReal();
+			update();
+		});
+
+		minimizeAnim.setDuration(650);
+		minimizeAnim.setEasingCurve(QEasingCurve::InOutCubic);
+		connect(&minimizeAnim, &QVariantAnimation::valueChanged, this, [this](const QVariant &v) {
+			minimizeProgress = v.toReal();
+			const qreal compactW = CompactBannerWidth();
+			accentWidth = width() - (width() - compactW) * minimizeProgress;
+			bodyWidth = qMax(0.0, accentWidth - stripeWidth);
 			update();
 		});
 
@@ -160,6 +177,7 @@ public:
 		targetScreenName = cfg.screenName;
 		corner = cfg.corner;
 		pauseTargetOpacity = qBound(10, cfg.pauseOpacityPct, 100) / 100.0;
+		minimizeOnStandby = cfg.minimizePaused;
 		stackOffset = verticalStackOffset;
 	}
 
@@ -175,6 +193,7 @@ public:
 		StopAnimations();
 		UpdateGeometryFromScreen();
 		bannerOpacity = 1.0;
+		minimizeProgress = 0.0;
 
 		accentWidth = 0.0;
 		bodyWidth = 0.0;
@@ -237,6 +256,7 @@ public:
 		accentWidth = 0.0;
 		bodyWidth = 0.0;
 		textProgress = 0.0;
+		minimizeProgress = 0.0;
 		hide();
 	}
 
@@ -276,34 +296,41 @@ protected:
 			const int iconTextGap = qMax(14, qRound(w * 0.04));
 			const int leftInset = isLeft ? 0 : stripeWidth;
 			const int rightInset = isLeft ? stripeWidth : 0;
-			const int iconX = leftInset + iconLeftMargin + slideOffset;
+			const int minShift = (!isLeft && minimizeProgress > 0.001)
+						     ? qRound(minimizeProgress * (w - CompactBannerWidth()))
+						     : 0;
+			const int iconX = leftInset + iconLeftMargin + slideOffset + minShift;
 			const int iconY = (h - iconSize) / 2;
 
 			DrawIcon(p, QRectF(iconX, iconY, iconSize, iconSize));
 
-			const int textBaseLeft = leftInset + iconLeftMargin + iconSize + iconTextGap;
-			const int contentLeft = textBaseLeft + slideOffset;
-			const int contentWidth = w - textBaseLeft - padX - rightInset;
+			const qreal labelAlpha = qBound(0.0, 1.0 - minimizeProgress * 2.2, 1.0);
+			if (labelAlpha > 0.01) {
+				p.setOpacity(bannerOpacity * textProgress * labelAlpha);
+				const int textBaseLeft = leftInset + iconLeftMargin + iconSize + iconTextGap;
+				const int contentLeft = textBaseLeft + slideOffset + minShift;
+				const int contentWidth = w - textBaseLeft - padX - rightInset;
 
-			QFont titleFont(ResolveTitleFontFamily(), qMax(14, h / 6));
-			titleFont.setWeight(QFont::DemiBold);
-			p.setFont(titleFont);
-			p.setPen(accentColor);
+				QFont titleFont(ResolveTitleFontFamily(), qMax(14, h / 6));
+				titleFont.setWeight(QFont::DemiBold);
+				p.setFont(titleFont);
+				p.setPen(accentColor);
 
-			if (subtitle.isEmpty()) {
-				QRect titleRect(contentLeft, 1, contentWidth, h);
-				p.drawText(titleRect, Qt::AlignLeft | Qt::AlignVCenter, title);
-			} else {
-				QRect titleRect(contentLeft, h / 6, contentWidth, h / 2);
-				p.drawText(titleRect, Qt::AlignLeft | Qt::AlignVCenter, title);
+				if (subtitle.isEmpty()) {
+					QRect titleRect(contentLeft, 1, contentWidth, h);
+					p.drawText(titleRect, Qt::AlignLeft | Qt::AlignVCenter, title);
+				} else {
+					QRect titleRect(contentLeft, h / 6, contentWidth, h / 2);
+					p.drawText(titleRect, Qt::AlignLeft | Qt::AlignVCenter, title);
 
-				QFont subFont("Segoe UI", qMax(10, h / 10));
-				p.setFont(subFont);
-				p.setPen(QColor(235, 235, 240));
-				QString elidedSub =
-					QFontMetrics(subFont).elidedText(subtitle, Qt::ElideMiddle, contentWidth);
-				QRect subRect(contentLeft, h / 2 + 2, contentWidth, h / 3);
-				p.drawText(subRect, Qt::AlignLeft | Qt::AlignVCenter, elidedSub);
+					QFont subFont("Segoe UI", qMax(10, h / 10));
+					p.setFont(subFont);
+					p.setPen(QColor(235, 235, 240));
+					QString elidedSub = QFontMetrics(subFont).elidedText(
+						subtitle, Qt::ElideMiddle, contentWidth);
+					QRect subRect(contentLeft, h / 2 + 2, contentWidth, h / 3);
+					p.drawText(subRect, Qt::AlignLeft | Qt::AlignVCenter, elidedSub);
+				}
 			}
 
 			p.restore();
@@ -462,6 +489,16 @@ private:
 		bodyAnim.stop();
 		textAnim.stop();
 		dimAnim.stop();
+		minimizeAnim.stop();
+	}
+
+	qreal CompactBannerWidth() const
+	{
+		const int w = width();
+		const int h = height();
+		const int iconSize = qMax(34, qRound(h * 0.42));
+		const int iconLeftMargin = qMax(14, qRound(w * 0.04)) + 2;
+		return static_cast<qreal>(stripeWidth + iconLeftMargin + iconSize + iconLeftMargin);
 	}
 
 	void UpdateGeometryFromScreen()
@@ -497,23 +534,26 @@ private:
 	QString subtitle;
 	QColor accentColor = QColor("#76B900");
 	IconKind iconKind = IconKind::Clapperboard;
-	int autoHideMs = 2600;
+	int autoHideMs = 2500;
 	int stripeWidth = 10;
 	QString targetScreenName;
 	int corner = 0;
 	qreal pauseTargetOpacity = 0.50;
+	bool minimizeOnStandby = false;
 	int stackOffset = 0;
 
 	qreal accentWidth = 0.0;
 	qreal bodyWidth = 0.0;
 	qreal textProgress = 0.0;
 	qreal bannerOpacity = 1.0;
+	qreal minimizeProgress = 0.0;
 	Phase phase = Phase::Hidden;
 
 	QVariantAnimation accentAnim;
 	QVariantAnimation bodyAnim;
 	QVariantAnimation textAnim;
 	QVariantAnimation dimAnim;
+	QVariantAnimation minimizeAnim;
 	QTimer holdTimer;
 	QTimer dimTimer;
 	QTimer stageTimer;
@@ -552,11 +592,15 @@ void RecNotifyController::LoadConfig()
 	if (obj.contains("corner"))
 		config.corner = qBound(0, obj["corner"].toInt(0), 3);
 	if (obj.contains("durationMs"))
-		config.durationMs = qBound(1000, obj["durationMs"].toInt(2600), 10000);
+		config.durationMs = qBound(1000, obj["durationMs"].toInt(2500), 10000);
 	if (obj.contains("keepPausedVisible"))
 		config.keepPausedVisible = obj["keepPausedVisible"].toBool(true);
+	if (obj.contains("minimizePaused"))
+		config.minimizePaused = obj["minimizePaused"].toBool(false);
 	if (obj.contains("pauseOpacityPct"))
 		config.pauseOpacityPct = qBound(10, obj["pauseOpacityPct"].toInt(50), 100);
+	if (obj.contains("instantReplayFix"))
+		config.instantReplayFix = obj["instantReplayFix"].toBool(false);
 
 	config.showRecStarted = obj["showRecStarted"].toBool(true);
 	config.showRecPaused = obj["showRecPaused"].toBool(true);
@@ -578,7 +622,9 @@ void RecNotifyController::SaveConfig() const
 	obj["corner"] = config.corner;
 	obj["durationMs"] = config.durationMs;
 	obj["keepPausedVisible"] = config.keepPausedVisible;
+	obj["minimizePaused"] = config.minimizePaused;
 	obj["pauseOpacityPct"] = config.pauseOpacityPct;
+	obj["instantReplayFix"] = config.instantReplayFix;
 	obj["showRecStarted"] = config.showRecStarted;
 	obj["showRecPaused"] = config.showRecPaused;
 	obj["showRecSaved"] = config.showRecSaved;
@@ -660,6 +706,14 @@ void RecNotifyController::OpenSettingsDialog(QWidget *parent)
 	keepPausedCheck->setChecked(config.keepPausedVisible);
 	pauseLayout->addWidget(keepPausedCheck);
 
+	auto *minimizePausedCheck = new QCheckBox("Minimize to icon on standby", pauseBox);
+	minimizePausedCheck->setChecked(config.minimizePaused);
+	minimizePausedCheck->setToolTip(
+		"<div style='font-size: 10.5pt; width: 300px; line-height: 1.35;'>"
+		"Slides the paused banner toward the screen edge on standby, hiding the text and "
+		"leaving only the pause icon visible so it takes up less screen space.</div>");
+	pauseLayout->addWidget(minimizePausedCheck);
+
 	auto *opacityRow = new QHBoxLayout();
 	auto *opacityLabel = new QLabel("Standby Opacity:", pauseBox);
 	auto *opacitySlider = new QSlider(Qt::Horizontal, pauseBox);
@@ -675,13 +729,14 @@ void RecNotifyController::OpenSettingsDialog(QWidget *parent)
 	opacityRow->addWidget(opacityVal);
 	pauseLayout->addLayout(opacityRow);
 
-	auto updateOpacityEnabled = [opacityLabel, opacitySlider, opacityVal](bool enabled) {
+	auto updatePauseControls = [minimizePausedCheck, opacityLabel, opacitySlider, opacityVal](bool enabled) {
+		minimizePausedCheck->setEnabled(enabled);
 		opacityLabel->setEnabled(enabled);
 		opacitySlider->setEnabled(enabled);
 		opacityVal->setEnabled(enabled);
 	};
-	updateOpacityEnabled(config.keepPausedVisible);
-	connect(keepPausedCheck, &QCheckBox::toggled, &dlg, updateOpacityEnabled);
+	updatePauseControls(config.keepPausedVisible);
+	connect(keepPausedCheck, &QCheckBox::toggled, &dlg, updatePauseControls);
 
 	root->addWidget(pauseBox);
 
@@ -721,6 +776,18 @@ void RecNotifyController::OpenSettingsDialog(QWidget *parent)
 
 	root->addWidget(eventsBox);
 
+	auto *replayBox = new QGroupBox("Replay Buffer", &dlg);
+	auto *replayLayout = new QVBoxLayout(replayBox);
+	replayLayout->setContentsMargins(12, 12, 12, 12);
+	auto *replayFixCheck = new QCheckBox("Instant Replay Fix", replayBox);
+	replayFixCheck->setChecked(config.instantReplayFix);
+	replayFixCheck->setToolTip(
+		"<div style='font-size: 10.5pt; width: 300px; line-height: 1.35;'>"
+		"Automatically restarts the Replay Buffer right after saving a clip to clear buffered "
+		"footage and prevent overlapping duplicates (brief ~1s restart gap).</div>");
+	replayLayout->addWidget(replayFixCheck);
+	root->addWidget(replayBox);
+
 	// Bottom buttons
 	auto *btnRow = new QHBoxLayout();
 	auto *resetBtn = new QPushButton("Reset Defaults", &dlg);
@@ -739,8 +806,9 @@ void RecNotifyController::OpenSettingsDialog(QWidget *parent)
 	connect(resetBtn, &QPushButton::clicked, &dlg, [&]() {
 		monitorCombo->setCurrentIndex(0);
 		cornerCombo->setCurrentIndex(0);
-		durationSpin->setValue(2.6);
+		durationSpin->setValue(2.5);
 		keepPausedCheck->setChecked(true);
+		minimizePausedCheck->setChecked(false);
 		opacitySlider->setValue(50);
 		recStartCheck->setChecked(true);
 		recPauseCheck->setChecked(true);
@@ -750,6 +818,7 @@ void RecNotifyController::OpenSettingsDialog(QWidget *parent)
 		replayStopCheck->setChecked(true);
 		streamStartCheck->setChecked(true);
 		streamEndCheck->setChecked(true);
+		replayFixCheck->setChecked(false);
 	});
 
 	connect(testBtn, &QPushButton::clicked, &dlg, [&]() {
@@ -771,6 +840,7 @@ void RecNotifyController::OpenSettingsDialog(QWidget *parent)
 		config.corner = cornerCombo->currentData().toInt();
 		config.durationMs = qRound(durationSpin->value() * 1000.0);
 		config.keepPausedVisible = keepPausedCheck->isChecked();
+		config.minimizePaused = minimizePausedCheck->isChecked();
 		config.pauseOpacityPct = opacitySlider->value();
 		config.showRecStarted = recStartCheck->isChecked();
 		config.showRecPaused = recPauseCheck->isChecked();
@@ -780,6 +850,7 @@ void RecNotifyController::OpenSettingsDialog(QWidget *parent)
 		config.showReplaySaved = replaySavedCheck->isChecked();
 		config.showStreamStarted = streamStartCheck->isChecked();
 		config.showStreamEnded = streamEndCheck->isChecked();
+		config.instantReplayFix = replayFixCheck->isChecked();
 		SaveConfig();
 	}
 }
@@ -838,6 +909,10 @@ void RecNotifyController::OnRecordingStopped()
 
 void RecNotifyController::OnReplayBufferStarted()
 {
+	if (restartingReplay) {
+		restartingReplay = false;
+		return;
+	}
 	if (!config.showReplayStarted)
 		return;
 	toastBanner->ApplyLayout(config, ToastStackOffset());
@@ -847,6 +922,10 @@ void RecNotifyController::OnReplayBufferStarted()
 
 void RecNotifyController::OnReplayBufferStopped()
 {
+	if (restartingReplay) {
+		QTimer::singleShot(100, this, []() { obs_frontend_replay_buffer_start(); });
+		return;
+	}
 	if (!config.showReplayStopped)
 		return;
 	toastBanner->ApplyLayout(config, ToastStackOffset());
@@ -856,12 +935,17 @@ void RecNotifyController::OnReplayBufferStopped()
 
 void RecNotifyController::OnReplayBufferSaved()
 {
-	if (!config.showReplaySaved)
-		return;
-	const QString path = GetLastSavedPath(obs_frontend_get_last_replay);
-	toastBanner->ApplyLayout(config, ToastStackOffset());
-	toastBanner->ShowBanner("Replay Saved", path, QColor("#76B900"),
-				NotifyBannerWidget::IconKind::Replay, config.durationMs);
+	if (config.showReplaySaved) {
+		const QString path = GetLastSavedPath(obs_frontend_get_last_replay);
+		toastBanner->ApplyLayout(config, ToastStackOffset());
+		toastBanner->ShowBanner("Replay Saved", path, QColor("#76B900"),
+					NotifyBannerWidget::IconKind::Replay, config.durationMs);
+	}
+	if (config.instantReplayFix && !restartingReplay) {
+		restartingReplay = true;
+		QTimer::singleShot(3000, this, [this]() { restartingReplay = false; });
+		obs_frontend_replay_buffer_stop();
+	}
 }
 
 void RecNotifyController::OnStreamingStarted()

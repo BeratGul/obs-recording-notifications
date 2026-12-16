@@ -10,9 +10,11 @@ class QWidget;
 struct RecNotifyConfig {
 	QString screenName; // empty = primary monitor
 	int corner = 0;     // 0=TopRight, 1=TopLeft, 2=BottomRight, 3=BottomLeft
-	int durationMs = 2600;
+	int durationMs = 2500;
 	bool keepPausedVisible = true;
+	bool minimizePaused = false;
 	int pauseOpacityPct = 50;
+	bool instantReplayFix = false;
 
 	bool showRecStarted = true;
 	bool showRecPaused = true;
@@ -52,6 +54,7 @@ private:
 
 	QString configPath;
 	RecNotifyConfig config;
+	bool restartingReplay = false;
 	std::unique_ptr<NotifyBannerWidget> toastBanner;
 	std::unique_ptr<NotifyBannerWidget> pausedBanner;
 };
