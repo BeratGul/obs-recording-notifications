@@ -1,5 +1,5 @@
 #define MyAppName "OBS Recording Notifications"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "BeratGul"
 #define MyAppURL "https://github.com/BeratGul/obs-recording-notifications"
 #define MyAppId "{{D9265228-860B-4B99-A86E-376400497E3C}"
