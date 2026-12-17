@@ -688,7 +688,7 @@ void RecNotifyController::OpenSettingsDialog(QWidget *parent)
 
 	auto *durationSpin = new QDoubleSpinBox(displayBox);
 	durationSpin->setRange(1.0, 10.0);
-	durationSpin->setSingleStep(0.2);
+	durationSpin->setSingleStep(0.1);
 	durationSpin->setDecimals(1);
 	durationSpin->setSuffix(" s");
 	durationSpin->setValue(config.durationMs / 1000.0);
