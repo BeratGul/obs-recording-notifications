@@ -48,7 +48,7 @@ You can uninstall it later from Windows Settings -> Apps.
 ## Notes
 
 - Works on the desktop, windowed games, and borderless fullscreen games. Older exclusive-fullscreen games won't show desktop overlays on top of them.
-- Installs to `ProgramData\obs-studio\plugins`,
+- Installs to `ProgramData\obs-studio\plugins`
 ## License
 
 GPL-2.0. See [LICENSE](LICENSE).
