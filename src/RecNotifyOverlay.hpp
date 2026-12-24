@@ -5,6 +5,7 @@
 #include <memory>
 
 class NotifyBannerWidget;
+class StatusIndicatorWidget;
 class QWidget;
 
 struct RecNotifyConfig {
@@ -15,6 +16,10 @@ struct RecNotifyConfig {
 	bool minimizePaused = false;
 	int pauseOpacityPct = 50;
 	bool instantReplayFix = false;
+
+	bool showStatusIndicator = true;
+	int indicatorCorner = 2; // 0=TopRight, 1=TopLeft, 2=BottomRight, 3=BottomLeft
+	int indicatorOpacityPct = 55;
 
 	bool showRecStarted = true;
 	bool showRecPaused = true;
@@ -50,6 +55,7 @@ public slots:
 private:
 	void LoadConfig();
 	void SaveConfig() const;
+	void UpdateStatusIndicator();
 	int ToastStackOffset() const;
 
 	QString configPath;
@@ -57,4 +63,5 @@ private:
 	bool restartingReplay = false;
 	std::unique_ptr<NotifyBannerWidget> toastBanner;
 	std::unique_ptr<NotifyBannerWidget> pausedBanner;
+	std::unique_ptr<StatusIndicatorWidget> statusIndicator;
 };
