@@ -12,12 +12,16 @@ I made this because I kept forgetting when I paused a recording and ended up los
   - Recording started / paused / finished
   - Replay buffer started / stopped / saved
   - Stream started / ended
+- Warns you with a red "Recording Failed" popup if OBS stops recording because of an error, such as a full disk. This one always shows for 4 seconds, even if "Recording Saved" is turned off.
 - Keeps a "Recording Paused" banner on screen until you unpause or stop recording (fades to semi-transparent after 1.5 seconds, and can optionally minimize to just the pause icon so it doesn't block what's behind it).
+- Shows one notification at a time: the previous one closes and the next opens in the same spot. If something else happens while paused, the paused banner comes back afterwards.
 - Shows compact corner status icons while recording, paused, streaming, or running the replay buffer (can be repositioned or turned off in settings).
 - Hidden from OBS capture, so the popups show up on your monitor but don't get recorded into your videos.
 - Click-through and doesn't steal focus from games.
 
 ![Notification states](docs/states.png)
+
+![Corner status indicators](docs/status-indicators.png)
 
 ## Settings
 
@@ -30,7 +34,7 @@ Open **Tools -> Recording Notifications...** in OBS to customize how notificatio
 - **Notifications:** Individually toggle any of the 8 notification events on or off.
 - **Replay Buffer:** Optional **Instant Replay Fix** that restarts the replay buffer right after saving to clear old buffered footage and prevent overlapping clips.
 - **Status Indicator:** Show compact corner icons while recording, paused, streaming, or running the replay buffer, with configurable corner position and opacity.
-- Use **Test** to preview your monitor and corner without starting a recording.
+- Use **Test** to preview your monitor and corner without starting a recording, and **Test Paused** to preview the paused banner and its standby look.
 
 ## Installation
 
@@ -51,6 +55,9 @@ You can uninstall it later from Windows Settings -> Apps.
 
 - Works on the desktop, windowed games, and borderless fullscreen games. Older exclusive-fullscreen games won't show desktop overlays on top of them.
 - Installs to `ProgramData\obs-studio\plugins`
+
 ## License
 
 GPL-2.0. See [LICENSE](LICENSE).
+
+The bundled Inter font is licensed separately under the SIL Open Font License 1.1. See [assets/Inter-LICENSE.txt](assets/Inter-LICENSE.txt).

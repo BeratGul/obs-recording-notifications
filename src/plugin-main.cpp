@@ -1,4 +1,4 @@
-#include "RecNotifyOverlay.hpp"
+#include "RecNotifyController.hpp"
 
 #include <obs-frontend-api.h>
 #include <obs-module.h>
@@ -25,8 +25,6 @@ MODULE_EXPORT uint32_t obs_module_ver(void)
 	return MAKE_SEMANTIC_VERSION(30, 0, 0);
 }
 
-OBS_MODULE_USE_DEFAULT_LOCALE("obs-recording-notifications", "en-US")
-
 static QPointer<RecNotifyController> g_controller;
 
 static void on_frontend_event(enum obs_frontend_event event, void *)
@@ -35,6 +33,10 @@ static void on_frontend_event(enum obs_frontend_event event, void *)
 		return;
 
 	switch (event) {
+	case OBS_FRONTEND_EVENT_RECORDING_STARTING:
+		// Runs directly so the output is being watched before the recording starts.
+		g_controller->OnRecordingStarting();
+		break;
 	case OBS_FRONTEND_EVENT_RECORDING_STARTED:
 		QMetaObject::invokeMethod(g_controller, &RecNotifyController::OnRecordingStarted,
 					  Qt::QueuedConnection);
@@ -53,6 +55,10 @@ static void on_frontend_event(enum obs_frontend_event event, void *)
 		break;
 	case OBS_FRONTEND_EVENT_REPLAY_BUFFER_STARTED:
 		QMetaObject::invokeMethod(g_controller, &RecNotifyController::OnReplayBufferStarted,
+					  Qt::QueuedConnection);
+		break;
+	case OBS_FRONTEND_EVENT_REPLAY_BUFFER_STOPPING:
+		QMetaObject::invokeMethod(g_controller, &RecNotifyController::OnReplayBufferStopping,
 					  Qt::QueuedConnection);
 		break;
 	case OBS_FRONTEND_EVENT_REPLAY_BUFFER_STOPPED:
@@ -98,7 +104,7 @@ bool obs_module_load(void)
 	}
 	obs_frontend_add_event_callback(on_frontend_event, nullptr);
 	obs_frontend_add_tools_menu_item("Recording Notifications...", on_tools_menu_click, nullptr);
-	blog(LOG_INFO, "[obs-recording-notifications] plugin loaded (version 1.2.0)");
+	blog(LOG_INFO, "[obs-recording-notifications] plugin loaded (version " PLUGIN_VERSION ")");
 	return true;
 }
 
