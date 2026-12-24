@@ -98,7 +98,7 @@ bool obs_module_load(void)
 	}
 	obs_frontend_add_event_callback(on_frontend_event, nullptr);
 	obs_frontend_add_tools_menu_item("Recording Notifications...", on_tools_menu_click, nullptr);
-	blog(LOG_INFO, "[obs-recording-notifications] plugin loaded (version 1.1.0)");
+	blog(LOG_INFO, "[obs-recording-notifications] plugin loaded (version 1.2.0)");
 	return true;
 }
 
